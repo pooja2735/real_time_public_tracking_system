@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smart City Bus Tracker — Full</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+  :root {
+    --blue1: #2d6cdf;
+    --blue2: #4cb8ff;
+    --muted: #eef2f7;
+  }
+  body, html {
+    height: 100%;
+    margin: 0;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: var(--muted);
+  }
+  /* Front/Home */
+  header.homeHeader {
+    background: linear-gradient(90deg, var(--blue1), var(--blue2));
+    color: #fff;
+    padding: 36px 16px 18px;
+    text-align: center;
+    border-bottom-left-radius: 26px;
+    border-bottom-right-radius: 26px;
+  }
+  .btn-main {
+    background: var(--blue1);
+    color: #fff;
+    border-radius: 28px;
+    padding: 10px 22px;
+    border: none;
+    cursor: pointer;
+  }
+  .hero-img {
+    max-width: 420px;
+    animation: float 3s ease-in-out infinite;
+  }
+  /* Large decorative hero circle used on front page */
+  .hero-circle {
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg,#7fd3d9,#76c8d5);
+    box-shadow: 0 10px 30px rgba(10,20,50,0.08);
+    margin: 0 auto;
+  }
+  .hero-circle .inner-box {
+    width: 240px;
+    height: 240px;
+    background: linear-gradient(180deg,#ffffff,#ffe6e6);
+    border-radius: 12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    font-size:34px;
+    color:#0b7285;
+    text-align:center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+  }
+  @keyframes float {
+    0% { transform: translateY(0) }
+    50% { transform: translateY(-8px) }
+    100% { transform: translateY(0) }
+  }
+
+  /* Auth/Login */
+  .auth-container {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    height: calc(100vh - 140px);
+  }
+  .auth-box {
+    display: flex;
+    width: 920px;
+    max-width: 96%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(10, 20, 50, 0.08);
+  }
+  .sidebarPanel {
+    width: 260px;
+    background: linear-gradient(180deg, #007bff, #00c6ff);
+    color: #fff;
+    padding: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .formPanel {
+    flex: 1;
+    padding: 36px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .formPanel input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+  }
+  .link {
+    color: #007bff;
+    cursor: pointer;
+    display: block;
+    text-align: right;
+    margin-top: 6px;
+  }
+  .hidden {
+    display: none;
+  }
+
+  /* Dashboard */
+  #dashboardPage {
+    display: none;
+    height: 100vh;
+  }
+  header.dash {
+    height: 60px;
+    background: var(--blue1);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    font-size: 20px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+  .containerDash {
+    display: flex;
+    height: calc(100vh - 60px);
+  }
+  .sidebarDash {
+    width: 240px;
+    background: #111827;
+    color: #fff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebarDash h2 {
+    color: var(--blue2);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .sidebarDash button {
+    background: transparent;
+    border: none;
+    color: #fff;
+    padding: 12px 10px;
+    text-align: left;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .sidebarDash button:hover {
+    background: #0b67d4;
+  }
+  .logout-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 26px;
+    border: none;
+    background: #ff3e3e;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mainDash {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    overflow: auto;
+  }
+  .kpi-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  }
+  #map {
+    height: 420px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    margin-bottom: 18px;
+  }
+  .search-card, .contact-card {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+  }
+  .section {
+    display: none;
+  }
+
+  /* Timeline styles */
+  .bus-info-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 10px 22px rgba(0,0,0,0.06);
+    max-width: 640px;
+    margin-bottom: 14px;
+  }
+  .timeline {
+    margin: 12px 0;
+    padding: 0;
+    max-width: 800px;
+  }
+  .timeline-stop {
+    list-style: none;
+    position: relative;
+    border-left: 3px dotted var(--blue1);
+    padding: 12px 0 18px 22px;
+    min-height: 36px;
+  }
+  .stop-dot {
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 3px solid var(--blue2);
+    border-radius: 50%;
+    position: absolute;
+    left: -10px;
+    top: 2px;
+  }
+  .stop-dot.completed {
+    background: var(--blue1);
+    border-color: var(--blue1);
+  }
+  .stop-dot.current {
+    background: #ffd740;
+    border-color: #dbb800;
+  }
+  .timeline-stop.highlight-match {
+    background: #fff8e6;
+    border-left-color: #f59e0b;
+  }
+  .stop-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .eta-badge {
+    background: #e6f7ff;
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 13px;
+    margin-left: 8px;
+  }
+  .now-badge {
+    background: #fff2b2;
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 13px;
+    margin-left: 8px;
+  }
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  /* Header adjustments */
+  header.homeHeader {
+    padding: 24px 12px 12px;
+  }
+  header.homeHeader h1 {
+    font-size: 1.8rem;
+  }
+  header.homeHeader p {
+    font-size: 0.9rem;
+  }
+  .btn-main {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+  }
+
+  /* Hero section */
+  .hero-img, .hero-circle {
+    width: 280px;
+    height: 280px;
+  }
+  .hero-circle .inner-box {
+    width: 180px;
+    height: 180px;
+    font-size: 24px;
+  }
+
+  /* Auth container */
+  .auth-box {
+    flex-direction: column;
+    width: 100%;
+    max-width: 400px;
+  }
+  .sidebarPanel {
+    width: 100%;
+    padding: 20px;
+    text-align: center;
+  }
+  .formPanel {
+    padding: 20px;
+  }
+
+  /* Dashboard */
+  header.dash {
+    height: 50px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+  .containerDash {
+    flex-direction: column;
+    height: calc(100vh - 50px);
+  }
+  .sidebarDash {
+    width: 100%;
+    height: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .sidebarDash .nav-item {
+    flex-shrink: 0;
+    margin-right: 12px;
+  }
+  .mainDash {
+    width: 100%;
+    padding: 12px;
+  }
+
+  /* Map and cards */
+  #map {
+    height: 300px;
+  }
+  .bus-info-card {
+    max-width: 100%;
+    margin-bottom: 12px;
+  }
+  .timeline {
+    max-width: 100%;
+  }
+
+  /* Feature cards */
+  .feature-card {
+    padding: 8px !important;
+    font-size: 0.85rem;
+  }
+
+  /* Buttons and inputs */
+  .btn {
+    font-size: 0.9rem;
+    padding: 8px 16px;
+  }
+  input, select, textarea {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+}
+
+@media (max-width: 480px) {
+  /* Extra small screens */
+  header.homeHeader h1 {
+    font-size: 1.5rem;
+  }
+  .hero-circle, .hero-img {
+    width: 220px;
+    height: 220px;
+  }
+  .hero-circle .inner-box {
+    width: 140px;
+    height: 140px;
+    font-size: 18px;
+  }
+
+  /* Stack feature cards vertically */
+  .row.g-4 > .col-md-3 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  /* Adjust sidebar for very small screens */
+  .sidebarDash {
+    padding: 8px;
+  }
+  .sidebarDash .nav-item {
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+}
+
+/* Touch-friendly improvements */
+@media (hover: none) and (pointer: coarse) {
+  /* Touch devices */
+  .btn, button {
+    min-height: 44px; /* iOS recommended touch target */
+    min-width: 44px;
+  }
+  
+  .sidebarDash button {
+    padding: 12px 16px;
+    margin: 4px;
+    border-radius: 8px;
+  }
+  
+  .timeline-stop {
+    padding: 16px 0 20px 26px; /* More space for touch */
+  }
+  
+  .stop-dot {
+    width: 18px;
+    height: 18px;
+    left: -12px;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --blue1: #0066cc;
+    --blue2: #0099ff;
+  }
+  
+  .btn-main {
+    border: 2px solid #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .hero-img, .hero-circle {
+    animation: none;
+  }
+  
+  * {
+    transition: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- FRONT PAGE -->
+<div id="homePage">
+  <header class="homeHeader">
+    <h1 class="fw-bold">Smart City Bus Tracker</h1>
+    <p class="mt-2 mb-2">Real-time tracking • ETAs • Routes • Live Updates</p>
+    <button class="btn btn-main" id="openLoginBtn">Open Live Bus Map</button>
+  </header>
+
+  <div class="container mt-5 mb-5">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <h2 class="fw-bold">A Smarter Way to Travel</h2>
+        <p class="mt-3">Get real-time locations of buses, estimated arrival times, route details, and more. No more waiting blindly — track your bus instantly.</p>
+        <ul>
+          <li>✔ Live GPS Tracking</li>
+          <li>✔ Estimated Arrival Time (ETA)</li>
+          <li>✔ Clean and Fast UI</li>
+          <li>✔ Designed for Small Cities</li>
+        </ul>
+      </div>
+      <div class="col-md-6 text-center">
+        <div class="hero-circle" aria-hidden="true">
+          <div class="inner-box">BLACK<br/>FRIDAY</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container text-center mb-5">
+    <h3 class="mb-3">Key Features</h3>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-3"><div class="p-3 bg-white feature-card">📍 Live Location</div></div>
+      <div class="col-md-3"><div class="p-3 bg-white feature-card">⏱ ETA Prediction</div></div>
+      <div class="col-md-3"><div class="p-3 bg-white feature-card">🗺 Route Info</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div class="auth-container" id="authPage" style="display:none;">
+  <div class="auth-box">
+    <div class="sidebarPanel">
+      <h2>🚍 Smart City Bus Tracker</h2>
+      <p style="text-align:center">Welcome! Track buses in real-time, monitor delays, and get live ETAs.<br /><small>Demo / Simulation mode</small></p>
+      <hr style="margin: 20px 0;">
+      <p style="text-align:center; font-size: 0.9em; color: #666;">
+        <strong>🔑 Admin Access</strong><br/>
+        For fleet managers & operators:<br/>
+        <a href="/admin/" style="color: #0066cc; text-decoration: none; font-weight: bold;">Go to Admin Panel →</a>
+      </p>
+      <p style="text-align:center; font-size: 0.85em; color: #999; margin-top: 10px;">
+        Demo credentials:<br/>
+        Username: <code style="background: #f5f5f5; padding: 2px 5px;">admin</code><br/>
+        Password: <code style="background: #f5f5f5; padding: 2px 5px;">adminpass</code>
+      </p>
+    </div>
+    <div class="formPanel">
+      <!-- Login/Signup Tabs -->
+      <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #eee;">
+        <button id="loginTab" onclick="switchTab('login')" style="flex: 1; padding: 12px; border: none; background: none; color: #0066cc; border-bottom: 3px solid #0066cc; font-weight: bold; cursor: pointer;">👤 User Login</button>
+        <button id="signupTab" onclick="switchTab('signup')" style="flex: 1; padding: 12px; border: none; background: none; color: #999; font-weight: bold; cursor: pointer;">👨‍💼 Sign Up</button>
+      </div>
+
+      <div id="loginForm">
+        <h3>Login to Dashboard</h3>
+        <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">Track and monitor buses in real-time</p>
+        <input type="text" id="loginUsername" placeholder="Username" autocomplete="username" />
+        <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" />
+        <button class="btn btn-main" onclick="login()">Login</button>
+        <span class="link" onclick="switchTab('signup')">Don't have an account? Sign Up</span>
+      </div>
+
+      <div id="signupForm" class="hidden">
+        <h3>Create an Account</h3>
+        <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">Register for the live bus tracking system</p>
+        <input type="text" id="fullName" placeholder="Username (min 3 chars)" autocomplete="username" />
+        <input type="email" id="signupEmail" placeholder="Email address" autocomplete="email" />
+        <input type="password" id="signupPassword" placeholder="Password (min 6 chars)" autocomplete="new-password" />
+        <input type="password" id="signupConfirm" placeholder="Confirm Password" autocomplete="new-password" />
+        <button class="btn btn-main" onclick="signup()">Create Account</button>
+        <span class="link" onclick="switchTab('login')">Already have an account? Log In</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="dashboardPage" style="display:none;">
+  <header class="dash">🚍 Smart City Real-Time Bus Tracker</header>
+  <div class="containerDash">
+    <div class="sidebarDash">
+      <h2>Navigation</h2>
+      <button onclick="showSection('dashboard')">Dashboard</button>
+      <button onclick="showSection('mapSection')">Map</button>
+      <button onclick="showSection('timelineSection')">Stop Timeline</button>
+      <button onclick="showSection('historySection')">History</button>
+      <button onclick="showSection('contactSection')">Contact</button>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+
+    <div class="mainDash">
+      <!-- Dashboard KPIs -->
+      <div id="dashboard" class="section">
+        <div class="kpi-container">
+          <div class="kpi-card"><h5>On-Time</h5><span id="onTimeCount">0</span></div>
+          <div class="kpi-card"><h5>Delayed</h5><span id="delayedCount">0</span></div>
+          <div class="kpi-card"><h5>Depot</h5><span id="depotCount">0</span></div>
+          <div class="kpi-card"><h5>Alerts</h5><span id="alertCount">0</span></div>
+        </div>
+
+        <!-- Active alerts section -->
+        <div class="search-card" id="alertsCard" style="display:none; background:#fff3cd; border-left: 4px solid #ffc107;">
+          <h5 style="color:#856404">⚠️ Active Alerts</h5>
+          <div id="alertsList"></div>
+        </div>
+
+        <div class="search-card">
+          <h5>Search Bus by Stop</h5>
+          <div class="d-flex gap-2">
+            <input id="stopSearch" class="form-control" placeholder="Enter area/stop name" />
+            <button class="btn btn-main" onclick="searchBuses()">Search</button>
+          </div>
+          <div id="searchResults" style="margin-top:12px"></div>
+        </div>
+
+        <div class="kpi-card">
+          <strong>Tip:</strong> Click a bus marker on the Map to view its Stop Timeline.
+        </div>
+      </div>
+
+      <!-- MAP section -->
+      <div id="mapSection" class="section">
+        <div id="map"></div>
+        <div class="mt-3 d-flex gap-2">
+          <button class="btn btn-outline-primary" onclick="fitAll()">Fit All Buses</button>
+          <button class="btn btn-outline-secondary" onclick="centerOnFirst()">Center on Bus 101</button>
+        </div>
+      </div>
+
+      <!-- TIMELINE section -->
+      <div id="timelineSection" class="section">
+        <div class="bus-info-card" id="busInfoCard" style="display:none">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div style="font-weight:700" id="timelineBusTitle">Bus 101</div>
+              <div style="font-size:13px;color:#555" id="timelineBusSub">Status: -- • ETA: -- min</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:13px;color:#777">ETD <b id="busETD">--:--</b></div>
+              <div style="font-size:13px;color:#777">ETA <b id="busETA">--:--</b></div>
+            </div>
+          </div>
+        </div>
+        <ul class="timeline" id="stopsList"></ul>
+        <div class="text-muted" style="font-size:13px">Simulated real-time progress — shows the bus's current stop and ETA to next.</div>
+      </div>
+
+      <!-- HISTORY section -->
+      <div id="historySection" class="section">
+        <div id="historyContent">
+          <div class="kpi-card">Loading history...</div>
+        </div>
+      </div>
+
+      <!-- CONTACT section -->
+      <div id="contactSection" class="section">
+        <div class="contact-card">
+          <h5>Contact</h5>
+          <input id="contactName" class="form-control mb-2" placeholder="Name" />
+          <input id="contactEmail" class="form-control mb-2" placeholder="Email" />
+          <textarea id="contactMessage" class="form-control mb-2" rows="3" placeholder="Message"></textarea>
+          <button class="btn btn-main" onclick="submitContact()">Send Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  // Navigation button to show login page
+  document.getElementById('openLoginBtn').addEventListener('click', () => {
+    document.getElementById('homePage').style.display = 'none';
+    document.getElementById('authPage').style.display = 'flex';
+  });
+
+  // Switch between Login and Signup tabs
+  function switchTab(tab) {
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const loginTab = document.getElementById('loginTab');
+    const signupTab = document.getElementById('signupTab');
+    
+    if (tab === 'login') {
+      loginForm.classList.remove('hidden');
+      signupForm.classList.add('hidden');
+      loginTab.style.color = '#0066cc';
+      loginTab.style.borderBottomColor = '#0066cc';
+      signupTab.style.color = '#999';
+      signupTab.style.borderBottomColor = 'transparent';
+    } else {
+      signupForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+      signupTab.style.color = '#0066cc';
+      signupTab.style.borderBottomColor = '#0066cc';
+      loginTab.style.color = '#999';
+      loginTab.style.borderBottomColor = 'transparent';
+    }
+  }
+
+  // Legacy toggle function for backwards compatibility
+  function toggleForms() {
+    document.getElementById('loginForm').classList.toggle('hidden');
+    document.getElementById('signupForm').classList.toggle('hidden');
+  }
+
+  // Login function with validation
+  function login() {
+    (async function(){
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!username || !password) { alert('Please enter username and password'); return; }
+      console.log('Login attempt', {username});
+      try {
+        const payload = JSON.stringify({username, password});
+        console.log('Login payload', payload);
+        const res = await fetch('/api/login/', {
+          method: 'POST', 
+          headers: {'Content-Type':'application/json'},
+          credentials: 'omit',
+          body: payload
+        });
+        console.log('Login response status', res.status, res.statusText);
+        let data;
+        try { data = await res.json(); console.log('Login response data', data); } catch(err) { console.error('Login parse error', err); }
+        if (!res.ok) {
+          const err = data || {error:'login failed'};
+          alert('Login failed: ' + (err.error || err.detail || res.statusText));
+          return;
+        }
+        if (data && data.token) {
+          localStorage.setItem('apiToken', data.token);
+          document.getElementById('authPage').style.display = 'none';
+          document.getElementById('dashboardPage').style.display = 'block';
+          initDashboard();
+        } else {
+          alert('Login did not return a token');
+        }
+      } catch(e) { console.error('login error', e); alert('Login error: ' + e.message); }
+    })();
+  }
+
+  // Signup function with API call
+  function signup() {
+    (async function(){
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const pass = document.getElementById('signupPassword').value;
+      const confirm = document.getElementById('signupConfirm').value;
+      
+      console.log('Signup attempt:', {name, email, passLength: pass.length});
+      
+      // Client-side validation
+      if (name.length < 3) { alert('Full name must be at least 3 characters long.'); return; }
+      if (!(email.includes('@') && email.includes('.'))) { alert('Please enter a valid email address.'); return; }
+      if (pass.length < 6) { alert('Password must be at least 6 characters.'); return; }
+      if (pass !== confirm) { alert('Passwords do not match.'); return; }
+      
+      try {
+        const payload = JSON.stringify({username: name, email: email, password: pass});
+        console.log('Sending payload:', payload);
+        
+        // Call signup API
+        const res = await fetch('/api/signup/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'omit',   // explicitly omit cookies to avoid CSRF
+          body: payload
+        });
+        
+        console.log('Response status:', res.status, res.statusText);
+        console.log('Response headers:', res.headers);
+        
+        let data;
+        try {
+          data = await res.json();
+          console.log('Response data:', data);
+        } catch(e) {
+          console.error('Failed to parse response as JSON:', e);
+          data = {};
+        }
+        
+        if (!res.ok) {
+          const errorMsg = data.error || data.detail || res.statusText || 'Unknown error';
+          console.error('Signup failed with error:', errorMsg);
+          alert('Signup failed: ' + errorMsg);
+          return;
+        }
+        
+        if (data && data.token) {
+          alert('Signup successful! You can now log in.');
+          console.log('Signup successful, token:', data.token);
+          // clear form and go back to login
+          document.getElementById('fullName').value = '';
+          document.getElementById('signupEmail').value = '';
+          document.getElementById('signupPassword').value = '';
+          document.getElementById('signupConfirm').value = '';
+          toggleForms();
+        } else {
+          alert('Signup did not return a token');
+          console.error('No token in response:', data);
+        }
+      } catch(e) { 
+        console.error('signup error', e); 
+        alert('Signup error: ' + e.message); 
+      }
+    })();
+  }
+
+  // Dashboard logic (simplified init for demo)
+  let map, routePolylines = {}, routeMarkers = {};
+  let selectedBusId = null;
+  let tempStopMarker = null;
+  function initDashboard() {
+    if (!map) {
+      map = L.map('map').setView([51.505, -0.09], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    }
+    showSection('dashboard');
+    // Start live polling once the dashboard is initialized
+    // Prefer websocket real-time updates; fall back to polling
+    if (typeof startWebSocket === 'function') {
+      try { startWebSocket(); } catch (e) { if (typeof startPolling === 'function') startPolling(); }
+    } else if (typeof startPolling === 'function') startPolling();
+  }
+
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'block';
+    if (id === 'mapSection') setTimeout(() => map.invalidateSize(), 200);
+    if (id === 'timelineSection') {
+      // If a bus was previously selected, show its timeline; otherwise show the first available bus
+      let busToShow = null;
+      if (selectedBusId) busToShow = lastBuses.find(b => (b.id||b.name) == selectedBusId);
+      if (!busToShow && lastBuses.length>0) busToShow = lastBuses[0];
+      if (busToShow) onBusClick(busToShow);
+    }
+    if (id === 'historySection') {
+      loadHistory();
+    }
+  }
+
+  document.getElementById('logoutBtn').onclick = () => {
+    document.getElementById('dashboardPage').style.display = 'none';
+    document.getElementById('homePage').style.display = 'block';
+  };
+
+// Mobile-specific enhancements
+(function() {
+  // Detect if device is mobile/tablet
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+  
+  if (isMobile) {
+    // Prevent zoom on input focus (iOS)
+    const inputs = document.querySelectorAll('input, textarea, select');
+    inputs.forEach(input => {
+      input.addEventListener('focus', () => {
+        // Small delay to ensure viewport is set
+        setTimeout(() => {
+          const viewport = document.querySelector('meta[name=viewport]');
+          if (viewport) {
+            viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+          }
+        }, 100);
+      });
+      
+      input.addEventListener('blur', () => {
+        const viewport = document.querySelector('meta[name=viewport]');
+        if (viewport) {
+          viewport.setAttribute('content', 'width=device-width, initial-scale=1.0');
+        }
+      });
+    });
+    
+    // Improve touch targets for sidebar buttons
+    const sidebarButtons = document.querySelectorAll('.sidebarDash button');
+    sidebarButtons.forEach(btn => {
+      btn.style.minHeight = '44px';
+      btn.style.minWidth = '44px';
+    });
+    
+    // Add swipe gestures for navigation (optional enhancement)
+    let startX, startY;
+    document.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    });
+    
+    document.addEventListener('touchend', (e) => {
+      if (!startX || !startY) return;
+      
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const diffX = startX - endX;
+      const diffY = startY - endY;
+      
+      // Horizontal swipe (more than 50px, less vertical movement)
+      if (Math.abs(diffX) > 50 && Math.abs(diffY) < 30) {
+        const currentSection = document.querySelector('.section[style*="display: block"]');
+        if (currentSection) {
+          const sections = ['dashboard', 'mapSection', 'timelineSection', 'historySection', 'contactSection'];
+          const currentIndex = sections.indexOf(currentSection.id);
+          
+          if (diffX > 0 && currentIndex < sections.length - 1) {
+            // Swipe left - next section
+            showSection(sections[currentIndex + 1]);
+          } else if (diffX < 0 && currentIndex > 0) {
+            // Swipe right - previous section
+            showSection(sections[currentIndex - 1]);
+          }
+        }
+      }
+      
+      startX = startY = null;
+    });
+  }
+  
+  // Handle orientation changes
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (map) map.invalidateSize();
+    }, 500);
+  });
+  
+  // Handle window resize for responsive map
+  window.addEventListener('resize', () => {
+    if (map) map.invalidateSize();
+  });
+})();
+</script>
+
+<script>
+// --- Live tracking: polling, markers, polylines, timeline, KPIs ---
+let historyPolyline = null;
+let historyMarkers = [];
+
+async function loadHistory() {
+  ensureTempMarkerStyles();
+  const container = document.getElementById('historyContent');
+  container.innerHTML = '<div class="kpi-card">Loading history...</div>';
+    const busToLoad = (selectedBusId ? lastBuses.find(b => (b.id||b.name) == selectedBusId) : (lastBuses[0] || null));
+    if (!busToLoad || !lastBuses || lastBuses.length===0) {
+      container.innerHTML = '<div class="kpi-card">No buses running yet.\n<div style="margin-top:8px"><button class="btn btn-main" onclick="showSection(\'dashboard\')">Open Dashboard</button> <button class="btn btn-secondary" onclick="loadHistory()">Retry</button></div></div>';
+      return;
+    }
+  const busId = busToLoad.id || busToLoad.name;
+  try {
+    const token = localStorage.getItem('apiToken');
+    const headers = token ? {'Authorization': 'Token ' + token} : {};
+    const res = await fetch(`/api/history/${busId}/`, {headers});
+    if (!res.ok) throw new Error('history fetch failed');
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) {
+      container.innerHTML = '<div class="kpi-card">No stored history for this bus yet.\n<div style="margin-top:8px"><button class="btn btn-main" onclick="showSection(\'dashboard\')">Open Dashboard</button> <button class="btn btn-secondary" onclick="loadHistory()">Retry</button></div></div>';
+      return;
+    }
+    // render simple list and draw polyline on map (if available)
+    const listHtml = ['<div class="kpi-card"><b>History (last '+data.length+' samples)</b></div>', '<ul class="list-group mt-2">'];
+    const latlngs = [];
+    data.forEach(p => {
+      listHtml.push(`<li class="list-group-item">${p.ts} — ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</li>`);
+      latlngs.push([p.lat, p.lon]);
+    });
+    listHtml.push('</ul>');
+    container.innerHTML = listHtml.join('');
+
+    // draw on map if available
+    try {
+      if (map) {
+        // clear old
+        if (historyPolyline) { map.removeLayer(historyPolyline); historyPolyline = null; }
+        historyMarkers.forEach(m=>{ try{ map.removeLayer(m);}catch(e){} }); historyMarkers = [];
+        historyPolyline = L.polyline(latlngs, {color:'#2563eb'}).addTo(map);
+        // add small markers for start/end
+        const start = latlngs[0]; const end = latlngs[latlngs.length-1];
+        if (start) historyMarkers.push(L.circleMarker(start, {radius:5, color:'#10b981', fillColor:'#34d399'}).addTo(map).bindPopup('History start'));
+        if (end) historyMarkers.push(L.circleMarker(end, {radius:6, color:'#2563eb', fillColor:'#60a5fa'}).addTo(map).bindPopup('Most recent'));
+        map.fitBounds(historyPolyline.getBounds(), {maxZoom:16});
+      }
+    } catch(e) { console.error('draw history error', e); }
+  } catch(e) {
+    container.innerHTML = '<div class="kpi-card">Error loading history.</div>';
+    console.error('loadHistory error', e);
+  }
+}
+let pollingTimer = null;
+let pollingInterval = 2000; // ms
+let busMarkers = {};
+let busPolylines = {};
+let busSegmentLayers = {};
+let lastBuses = [];
+// Client fallback demo (used when server returns empty array)
+let clientDemoMode = false;
+let clientDemoBuses = [];
+
+function initClientDemo() {
+  clientDemoMode = true;
+  clientDemoBuses = [
+    {
+      id: 'demo-1', name: 'Bus 101', lat: 51.505, lon: -0.09,
+      route: [[51.505, -0.09],[51.51,-0.1],[51.52,-0.08],[51.51,-0.06]],
+      stops: [ {name:'Stop 1'},{name:'Stop 2'},{name:'Stop 3'},{name:'Stop 4'} ],
+      next_stop_index: 1, status: 'running', speed_kmh:20, eta_per_stop_min: [1,3,6,9], next_eta_min:1
+    },
+    {
+      id: 'demo-2', name: 'Bus 102', lat: 51.5, lon: -0.095,
+      route: [[51.5,-0.095],[51.495,-0.09],[51.49,-0.085],[51.495,-0.08]],
+      stops: [ {name:'Stop A'},{name:'Stop B'},{name:'Stop C'},{name:'Stop D'} ],
+      next_stop_index: 1, status: 'running', speed_kmh:18, eta_per_stop_min:[2,4,7,10], next_eta_min:2
+    },
+    {
+      id: 'demo-3', name: 'Bus 103', lat: 51.515, lon: -0.1,
+      route: [[51.515,-0.1],[51.52,-0.11],[51.525,-0.095],[51.52,-0.08]],
+      stops: [ {name:'North 1'},{name:'North 2'},{name:'North 3'},{name:'North 4'} ],
+      next_stop_index: 2, status: 'running', speed_kmh:22, eta_per_stop_min:[1.5,3.5,6.5,9.5], next_eta_min:1.5
+    },
+    {
+      id: 'demo-4', name: 'Bus 104', lat: 51.495, lon: -0.092,
+      route: [[51.495,-0.092],[51.49,-0.095],[51.485,-0.09],[51.488,-0.085]],
+      stops: [ {name:'South 1'},{name:'South 2'},{name:'South 3'},{name:'South 4'} ],
+      next_stop_index: 0, status: 'running', speed_kmh:16, eta_per_stop_min:[2.2,4.8,7.9,11], next_eta_min:2.2
+    }
+  ];
+  // synthesize absolute ISO timestamps and epoch seconds for demo buses so countdowns work
+  function synthesizeDemoTimestamps(bus) {
+    try {
+      const nowMs = Date.now();
+      bus.eta_per_stop_iso = (bus.eta_per_stop_min||[]).map(m => new Date(nowMs + (m*60*1000)).toISOString());
+      bus.next_eta_iso = bus.eta_per_stop_iso && bus.eta_per_stop_iso.length>0 ? bus.eta_per_stop_iso[0] : null;
+      bus.next_eta_ts = bus.next_eta_iso ? Math.floor(Date.parse(bus.next_eta_iso)/1000) : null;
+      bus.etd = new Date(nowMs).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      bus.eta = bus.next_eta_iso ? new Date(bus.next_eta_iso).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '--:--';
+    } catch(e) { console.error('synthesizeDemoTimestamps error', e); }
+  }
+  clientDemoBuses.forEach(b => synthesizeDemoTimestamps(b));
+}
+
+function simulateClientStep() {
+  // Move each demo bus a bit toward its next stop
+  clientDemoBuses.forEach(bus => {
+    if (!bus.route || bus.route.length===0) return;
+    const idx = bus.next_stop_index % bus.route.length;
+    const target = bus.route[idx];
+    const cur = [bus.lat, bus.lon];
+    const fraction = 0.06; // move fraction per tick
+    const newlat = cur[0] + (target[0] - cur[0]) * fraction;
+    const newlon = cur[1] + (target[1] - cur[1]) * fraction;
+    bus.lat = newlat; bus.lon = newlon;
+    const distLat = Math.abs(target[0]-newlat);
+    const distLon = Math.abs(target[1]-newlon);
+    if (distLat < 0.0003 && distLon < 0.0003) {
+      bus.next_stop_index = (bus.next_stop_index + 1) % bus.route.length;
+      bus.status = 'at_stop';
+    } else {
+      bus.status = 'running';
+    }
+    // simple ETA decay for demo and refresh absolute timestamps
+    bus.next_eta_min = Math.max(0, (bus.next_eta_min || 3) - 0.5);
+    try {
+      // decrement each ETA in minutes by 0.5 to reflect passage of time
+      if (Array.isArray(bus.eta_per_stop_min)) {
+        bus.eta_per_stop_min = bus.eta_per_stop_min.map(m => Math.max(0, (m||0) - 0.5));
+      }
+      const nowMs = Date.now();
+      bus.eta_per_stop_iso = (bus.eta_per_stop_min||[]).map(m => new Date(nowMs + (m*60*1000)).toISOString());
+      bus.next_eta_iso = bus.eta_per_stop_iso && bus.eta_per_stop_iso.length>0 ? bus.eta_per_stop_iso[0] : null;
+      bus.next_eta_ts = bus.next_eta_iso ? Math.floor(Date.parse(bus.next_eta_iso)/1000) : null;
+      bus.etd = new Date(nowMs).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      bus.eta = bus.next_eta_iso ? new Date(bus.next_eta_iso).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '--:--';
+    } catch(e) { console.error('simulateClientStep timestamp update', e); }
+  });
+}
+
+function startPolling() {
+  if (pollingTimer) return;
+  fetchBuses();
+  pollingTimer = setInterval(fetchBuses, pollingInterval);
+}
+
+function stopPolling() {
+  if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
+}
+
+function fetchBuses() {
+  const token = localStorage.getItem('apiToken');
+  const headers = token ? {'Authorization': 'Token ' + token} : {};
+  fetch('/api/buses/', {headers})
+    .then(r => r.json())
+    .then(data => {
+      if (!Array.isArray(data)) return;
+      // If server returns empty array, enable client demo fallback
+      if (data.length === 0) {
+        if (!clientDemoMode) initClientDemo();
+        simulateClientStep();
+        lastBuses = clientDemoBuses;
+      } else {
+        clientDemoMode = false;
+        lastBuses = data;
+      }
+      updateKpis(lastBuses);
+      updateMapEntities(lastBuses);
+    })
+    .catch(err => {
+      console.error('fetchBuses error', err);
+      // on error, fallback to client demo to keep UI responsive
+      if (!clientDemoMode) initClientDemo();
+      simulateClientStep();
+      lastBuses = clientDemoBuses;
+      updateKpis(lastBuses);
+      updateMapEntities(lastBuses);
+    });
+}
+
+function iconForBus(bus) {
+  const color = (bus.status||'').toLowerCase().includes('delay') ? 'red' : (bus.status||'').toLowerCase().includes('depot') ? 'gray' : 'blue';
+  const html = `<div style="background:${color};width:18px;height:18px;border-radius:50%;border:2px solid #fff"></div>`;
+  return L.divIcon({className:'bus-icon', html, iconSize:[22,22], iconAnchor:[11,11]});
+}
+
+function updateMapEntities(buses) {
+  const bounds = [];
+
+  buses.forEach(bus => {
+    const id = bus.id || bus.name;
+    if (!bus.lat || !bus.lon) return;
+    const latlng = [bus.lat, bus.lon];
+    bounds.push(latlng);
+
+    // Markers — animate movement when markers already exist
+    if (busMarkers[id]) {
+      const m = busMarkers[id];
+      // Save start and target positions for smooth interpolation
+      const cur = m.getLatLng();
+      m._startLatLng = cur;
+      m._targetLatLng = L.latLng(latlng[0], latlng[1]);
+      m._animStart = Date.now();
+      m._animDuration = 1600; // ms (just under the polling interval)
+      // update icon and popup content
+      m.setIcon(iconForBus(bus));
+      m.getPopup() && m.setPopupContent(popupForBus(bus));
+      // ensure animation loop is running
+      if (!_animFrameRequested) { _animFrameRequested = true; requestAnimationFrame(animateMarkersLoop); }
+    } else {
+      const m = L.marker(latlng, {icon: iconForBus(bus)}).addTo(map);
+      m.bindPopup(popupForBus(bus));
+      m.on('click', () => onBusClick(bus));
+      busMarkers[id] = m;
+    }
+
+    // Route polyline
+    if (bus.route && Array.isArray(bus.route) && bus.route.length>1) {
+      const coords = bus.route.map(p => [p[0], p[1]]);
+      if (busPolylines[id]) {
+        busPolylines[id].setLatLngs(coords);
+      } else {
+        busPolylines[id] = L.polyline(coords, {color:'#3b82f6', weight:3, opacity:0.6}).addTo(map);
+      }
+
+      // Highlight current segment (prev_stop -> next_stop)
+      const prevIndex = Math.max(0, (bus.next_stop_index||0)-1);
+      const nextIndex = Math.min((bus.route||[]).length-1, bus.next_stop_index||0);
+      const segCoords = [];
+      if ((bus.route||[]).length>0 && prevIndex < nextIndex) {
+        for (let i=prevIndex;i<=nextIndex;i++) segCoords.push([bus.route[i][0], bus.route[i][1]]);
+      }
+      if (busSegmentLayers[id]) {
+        busSegmentLayers[id].setLatLngs(segCoords);
+      } else if (segCoords.length>0) {
+        busSegmentLayers[id] = L.polyline(segCoords, {color:'#f59e0b', weight:5, opacity:0.9}).addTo(map);
+      }
+    }
+  });
+
+  // Remove markers/polylines for buses no longer present
+  Object.keys(busMarkers).forEach(key => {
+    const found = buses.find(b => (b.id||b.name) == key);
+    if (!found) { map.removeLayer(busMarkers[key]); delete busMarkers[key]; }
+  });
+  Object.keys(busPolylines).forEach(key => { if (!buses.find(b=> (b.id||b.name)==key)) { map.removeLayer(busPolylines[key]); delete busPolylines[key]; } });
+  Object.keys(busSegmentLayers).forEach(key => { if (!buses.find(b=> (b.id||b.name)==key)) { map.removeLayer(busSegmentLayers[key]); delete busSegmentLayers[key]; } });
+
+  // Optionally keep map contained to current markers (we won't auto-zoom each update)
+}
+
+// Smooth animation loop for markers. Interpolates from _startLatLng -> _targetLatLng
+let _animFrameRequested = false;
+function _ease(t){ return t<.5 ? 2*t*t : -1+(4-2*t)*t; }
+function animateMarkersLoop(){
+  const now = Date.now();
+  let any = false;
+  Object.values(busMarkers).forEach(m => {
+    if (m._targetLatLng && m._startLatLng) {
+      any = true;
+      const elapsed = now - (m._animStart || 0);
+      const dur = m._animDuration || 1200;
+      let p = Math.max(0, Math.min(1, elapsed / dur));
+      p = _ease(p);
+      const from = m._startLatLng;
+      const to = m._targetLatLng;
+      const lat = from.lat + (to.lat - from.lat) * p;
+      const lng = from.lng + (to.lng - from.lng) * p;
+      m.setLatLng([lat, lng]);
+      if (elapsed >= dur) {
+        // finish
+        m.setLatLng(to);
+        delete m._startLatLng;
+        delete m._targetLatLng;
+        delete m._animStart;
+        delete m._animDuration;
+      }
+    }
+  });
+  if (any) requestAnimationFrame(animateMarkersLoop);
+  else _animFrameRequested = false;
+}
+
+function popupForBus(bus) {
+  const eta = (bus.next_eta_min !== undefined && bus.next_eta_min !== null) ? `${Math.round(bus.next_eta_min)} min` : '--';
+  // include data-eta-ts for live countdowns when available
+  const etaTs = bus.next_eta_ts ? bus.next_eta_ts : '';
+  return `<div style="min-width:160px"><strong>${bus.name||'Bus'}</strong><div>Status: ${bus.status||'--'}</div><div>ETA: <span data-eta-ts="${etaTs}">${eta}</span></div><div style="margin-top:6px"><button onclick="focusAndShow('${bus.id||bus.name}')">View Timeline</button></div></div>`;
+}
+function focusAndShow(busId, stopName=null, stopLat=null, stopLon=null) {
+  // find bus and center map
+  const bus = lastBuses.find(b => (b.id||b.name) == busId);
+  if (!bus) return;
+  const id = bus.id||bus.name;
+  const m = busMarkers[id];
+  if (m) map.setView(m.getLatLng(), 15);
+  onBusClick(bus, stopName);
+  showSection('timelineSection');
+
+  // show a temporary marker at the matched stop (if coordinates provided)
+  try {
+    if (stopLat !== null && stopLon !== null && !isNaN(Number(stopLat)) && !isNaN(Number(stopLon))) {
+      // remove previous temp marker
+      if (tempStopMarker) { try { map.removeLayer(tempStopMarker); } catch(e){} tempStopMarker = null; }
+      tempStopMarker = L.circleMarker([Number(stopLat), Number(stopLon)], {radius:8, color:'#f59e0b', fillColor:'#fbbf24', fillOpacity:0.95}).addTo(map);
+      tempStopMarker.bindPopup(`<strong>Matched stop</strong><div>${stopName||''}</div>`).openPopup();
+      // keep for a short while then remove
+      setTimeout(() => { try { if (tempStopMarker) { map.removeLayer(tempStopMarker); tempStopMarker = null; } } catch(e){} }, 8000);
+    }
+  } catch(e) { console.error('focusAndShow stop marker error', e); }
+}
+
+// ensure CSS for pulsing marker and highlight exists
+function ensureTempMarkerStyles() {
+  if (document.getElementById('temp-stop-styles')) return;
+  const css = `
+  .temp-stop-pulse { position: relative; width: 24px; height: 24px; margin-left: -12px; margin-top: -12px; }
+  .temp-stop-pulse .ring { position:absolute; left:0; top:0; width:100%; height:100%; border-radius:50%; background: rgba(249,115,22,0.25); animation: pulse 1.6s infinite; }
+  .temp-stop-pulse .dot { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:10px; height:10px; border-radius:50%; background:#f97316; box-shadow:0 0 8px rgba(249,115,22,0.8); }
+  @keyframes pulse { 0% { transform: scale(0.7); opacity: 0.9 } 70% { transform: scale(1.9); opacity: 0 } 100% { transform: scale(1.9); opacity: 0 } }
+  .timeline-stop.highlight-match { background: rgba(245,158,11,0.08); border-left:4px solid #f59e0b; }
+  `;
+  const s = document.createElement('style'); s.id = 'temp-stop-styles'; s.innerHTML = css; document.head.appendChild(s);
+}
+
+function removeTempMarker() {
+  try {
+    if (tempStopMarker) { map.removeLayer(tempStopMarker); tempStopMarker = null; }
+  } catch(e) { console.error('removeTempMarker', e); }
+  // clear timeline highlight
+  try { document.querySelectorAll('.timeline-stop.highlight-match').forEach(el=>el.classList.remove('highlight-match')); } catch(e){}
+}
+
+function highlightTimelineStop(stopName) {
+  try {
+    if (!stopName) return;
+    // clear previous
+    document.querySelectorAll('.timeline-stop.highlight-match').forEach(el=>el.classList.remove('highlight-match'));
+    // find best match (case-insensitive contains)
+    const nodes = Array.from(document.querySelectorAll('.timeline-stop'));
+    const match = nodes.find(n => (n.textContent||'').toLowerCase().includes(stopName.toLowerCase()));
+    if (match) {
+      match.classList.add('highlight-match');
+      // scroll into view inside timeline container if available
+      try { match.scrollIntoView({behavior:'smooth', block:'center'}); } catch(e){}
+    }
+  } catch(e) { console.error('highlightTimelineStop', e); }
+}
+
+// remove temp marker when user clicks on map (dismiss)
+try {
+  if (typeof map !== 'undefined' && map && !map._tempClickHandlerInstalled) {
+    map.on('click', function() { removeTempMarker(); });
+    map._tempClickHandlerInstalled = true;
+  }
+} catch(e) {}
+function onBusClick(bus, highlightStopName = null) {
+  // remember selected bus for timeline view
+  try { selectedBusId = bus.id || bus.name; } catch(e) {}
+  // Populate timeline view for this bus
+  const title = document.getElementById('timelineBusTitle');
+  const sub = document.getElementById('timelineBusSub');
+  const etd = document.getElementById('busETD');
+  const eta = document.getElementById('busETA');
+  const card = document.getElementById('busInfoCard');
+  title.textContent = bus.name || 'Bus';
+  sub.textContent = `Status: ${bus.status || '--'} • ETA: ${bus.next_eta_min !== undefined ? Math.round(bus.next_eta_min) + ' min' : '--'}`;
+  etd.textContent = bus.etd || '--:--';
+  eta.textContent = bus.eta || '--:--';
+  card.style.display = 'block';
+
+  // Build stops timeline
+  const ul = document.getElementById('stopsList');
+  ul.innerHTML = '';
+  (bus.stops||[]).forEach((s, idx) => {
+    const li = document.createElement('li');
+    li.className = 'timeline-stop';
+    const dot = document.createElement('div');
+    dot.className = 'stop-dot';
+    if (idx < (bus.next_stop_index||0)) dot.classList.add('completed');
+    if (idx === (bus.next_stop_index||0)) dot.classList.add('current');
+    // highlight if requested (case-insensitive substring match)
+    try {
+      if (highlightStopName && (s.name||'').toLowerCase().includes((highlightStopName||'').toLowerCase())) {
+        li.classList.add('highlight-match');
+      }
+    } catch(e) {}
+    li.appendChild(dot);
+    const name = document.createElement('div');
+    name.className = 'stop-name';
+    name.textContent = s.name || (`Stop ${idx+1}`);
+    const badge = document.createElement('span');
+    badge.className = (idx === (bus.next_stop_index||0)) ? 'now-badge' : 'eta-badge';
+    const etaMin = (bus.eta_per_stop_min && bus.eta_per_stop_min[idx]!==undefined) ? Math.round(bus.eta_per_stop_min[idx]) + ' min' : '--';
+    badge.textContent = etaMin;
+    // attach absolute timestamp (epoch seconds) if backend provided ISO times
+    try {
+      if (bus.eta_per_stop_iso && bus.eta_per_stop_iso[idx]) {
+        const ms = Date.parse(bus.eta_per_stop_iso[idx]);
+        if (!isNaN(ms)) badge.setAttribute('data-eta-ts', Math.floor(ms/1000));
+      }
+    } catch(e) {}
+    name.appendChild(badge);
+    li.appendChild(name);
+    ul.appendChild(li);
+  });
+  // If highlighted stop present, scroll it into view
+  if (highlightStopName) {
+    setTimeout(() => {
+      const highlighted = document.querySelector('.timeline-stop.highlight-match');
+      if (highlighted) highlighted.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 120);
+  }
+}
+
+function updateKpis(buses) {
+  let onTime=0, delayed=0, depot=0, nextEtaMin = null, nextEtaTs = null;
+  buses.forEach(b=>{
+    const st = (b.status||'').toLowerCase();
+    if (st.includes('delay') || st.includes('delayed')) delayed++;
+    else if (st.includes('depot') || st.includes('at depot')) depot++;
+    else onTime++;
+    if (b.next_eta_min !== undefined && b.next_eta_min !== null) {
+      const val = Number(b.next_eta_min);
+      if (!isNaN(val) && (nextEtaMin === null || val < nextEtaMin)) nextEtaMin = val;
+    }
+    if (b.next_eta_ts !== undefined && b.next_eta_ts !== null) {
+      const vts = Number(b.next_eta_ts);
+      if (!isNaN(vts) && (nextEtaTs === null || vts < nextEtaTs)) nextEtaTs = vts;
+    }
+  });
+  document.getElementById('onTimeCount').textContent = onTime;
+  document.getElementById('delayedCount').textContent = delayed;
+  document.getElementById('depotCount').textContent = depot;
+  
+  // Fetch and display alerts
+  const token = localStorage.getItem('apiToken');
+  const headers = token ? {'Authorization': 'Token ' + token} : {};
+  fetch('/api/alerts/', {headers})
+    .then(r => r.json())
+    .then(alerts => {
+      const alertCount = document.getElementById('alertCount');
+      const alertsCard = document.getElementById('alertsCard');
+      const alertsList = document.getElementById('alertsList');
+      
+      if (Array.isArray(alerts) && alerts.length > 0) {
+        alertCount.textContent = alerts.length;
+        alertsCard.style.display = 'block';
+        alertsList.innerHTML = '';
+        alerts.forEach(a => {
+          const div = document.createElement('div');
+          div.style.cssText = 'padding:8px; margin:4px 0; background:#fff; border-radius:4px; font-size:13px;';
+          div.innerHTML = `<strong>${a.bus_name}</strong>: ${a.description}`;
+          alertsList.appendChild(div);
+        });
+      } else {
+        alertCount.textContent = '0';
+        alertsCard.style.display = 'none';
+      }
+    })
+    .catch(e => { console.error('fetch alerts error', e); });
+}
+
+function searchBuses() {
+  const q = (document.getElementById('stopSearch').value||'').trim().toLowerCase();
+  const container = document.getElementById('searchResults');
+  container.innerHTML = '';
+  if (!q) { container.innerHTML = '<div class="text-muted">Enter a stop name to search</div>'; return; }
+  // normalize: extract alphanumeric only and lowercase
+  function norm(s) { return (String(s||'').toLowerCase().match(/[a-z0-9]+/g)||[]).join(''); }
+  const qnorm = norm(q);
+  console.log('[search] query:', q, 'normalized:', qnorm, 'buses:', lastBuses.length);
+  const matches = [];
+  lastBuses.forEach(b => {
+    // match by stop name (normalized)
+    if (Array.isArray(b.stops)) {
+      const found = b.stops.find(s => norm(s.name).includes(qnorm));
+      if (found) { matches.push({bus: b, stop: found}); return; }
+    }
+    // match by bus name or id (normalized)
+    const idStr = norm(String(b.id || ''));
+    const nameStr = norm(String(b.name || ''));
+    if (idStr.includes(qnorm) || nameStr.includes(qnorm)) {
+      console.log('[search] MATCH:', b.name, 'name_norm:', nameStr);
+      matches.push({bus: b, stop: null});
+    }
+  });
+  if (matches.length===0) {
+    container.innerHTML = '<div class="text-muted">No buses found for that stop</div>';
+    return;
+  }
+  // Build results list
+  const ul = document.createElement('div');
+  ul.className = 'list-group';
+  matches.forEach(item => {
+    if (!item || !item.bus) return; // safety check
+    const b = item.bus;
+    const stop = item.stop;
+    const id = b.id || b.name;
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-start';
+    row.style.cursor = 'pointer';
+    const viaText = stop ? (stop.name || 'stop') : 'direct match';
+    row.innerHTML = `<div><div style=\"font-weight:700\">${b.name||id}</div><div style=\"font-size:12px;color:#666\">via ${viaText}</div></div><div style=\"font-size:12px;color:#333\">ETA: ${b.next_eta_min!==undefined && b.next_eta_min!==null ? Math.round(b.next_eta_min)+'m' : '--'}</div>`;
+    row.onclick = () => {
+      // if we have a stop, pass its coords so map highlights it; otherwise just focus on bus
+      try {
+        if (stop) {
+          focusAndShow(id, stop.name||null, stop.lat||null, stop.lon||null);
+        } else {
+          focusAndShow(id);
+        }
+      } catch(e) { try { focusAndShow(id); } catch(_){} }
+      container.innerHTML='';
+    };
+    ul.appendChild(row);
+  });
+  container.appendChild(ul);
+}
+
+function fitAll() {
+  const latlngs = Object.values(busMarkers).map(m => m.getLatLng());
+  if (latlngs.length===0) { alert('No buses to fit'); return; }
+  const b = L.latLngBounds(latlngs);
+  map.fitBounds(b.pad(0.2));
+}
+
+function centerOnFirst() {
+  // Try find Bus 101 by name, otherwise center on first marker
+  let target = null;
+  for (const b of lastBuses) {
+    if ((b.name||'').toLowerCase().includes('101')) { target = b; break; }
+  }
+  if (!target && lastBuses.length>0) target = lastBuses[0];
+  if (!target) { alert('No bus available to center on'); return; }
+  const id = target.id||target.name;
+  if (busMarkers[id]) { map.setView(busMarkers[id].getLatLng(), 15); }
+}
+
+// expose functions to global scope used from inline HTML
+window.fitAll = fitAll;
+window.centerOnFirst = centerOnFirst;
+window.searchBuses = searchBuses;
+window.startPolling = startPolling;
+window.stopPolling = stopPolling;
+
+// Live countdown updater: refreshes any element with `data-eta-ts` (epoch seconds)
+function refreshCountdowns() {
+  const now = Math.floor(Date.now()/1000);
+  document.querySelectorAll('[data-eta-ts]').forEach(el => {
+    const ts = Number(el.getAttribute('data-eta-ts'));
+    if (!ts) return;
+    const rem = ts - now;
+    if (rem <= 0) {
+      el.textContent = 'Now';
+    } else if (rem < 60) {
+      el.textContent = `${rem}s`;
+    } else {
+      el.textContent = `${Math.floor(rem/60)}m ${rem%60}s`;
+    }
+  });
+}
+
+// Kick off countdown updater (runs each second)
+setInterval(refreshCountdowns, 1000);
+
+// WebSocket client: listens for server-pushed bus updates
+let busesSocket = null;
+function startWebSocket() {
+  if (busesSocket && busesSocket.readyState === WebSocket.OPEN) return;
+  const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+  const token = localStorage.getItem('token') || '';
+  const wsUrl = `${protocol}://${location.host}/ws/buses/?token=${encodeURIComponent(token)}`;
+  busesSocket = new WebSocket(wsUrl);
+  busesSocket.onopen = () => { console.log('buses websocket open'); };
+  busesSocket.onmessage = (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'buses_update') {
+        const data = msg.data || [];
+        lastBuses = data;
+        updateKpis(lastBuses);
+        updateMapEntities(lastBuses);
+      }
+    } catch (e) { console.error('ws message parse error', e); }
+  };
+  busesSocket.onclose = () => {
+    console.warn('buses websocket closed; falling back to polling');
+    setTimeout(() => { if (!busesSocket || busesSocket.readyState !== WebSocket.OPEN) startPolling(); }, 1000);
+  };
+  busesSocket.onerror = (e) => { console.error('buses websocket error', e); };
+}
+
+</script>
+
+</body>
+</html>
